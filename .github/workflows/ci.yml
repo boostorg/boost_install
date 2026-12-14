@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install packages
         run: |
@@ -107,7 +107,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Setup Boost
         shell: cmd
@@ -155,10 +155,10 @@ jobs:
 
   posix-check-installed:
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install packages
         run: |
@@ -189,7 +189,7 @@ jobs:
 
       - name: Test installed headers
         run: |
-          g++ -I ~/.local/include -I /usr/include/python3.12 -std=c++20 -c test/headers/include.cpp
+          g++ -I ~/.local/include -I /usr/include/python3.14 -std=c++20 -c test/headers/include.cpp
 
       - name: Check installed files
         run: |
@@ -448,20 +448,20 @@ jobs:
 
           - lib: python
             bopts: install
-            copts: -DUSE_PYTHON_VERSION=3.12
-            os: ubuntu-latest
+            copts: -DUSE_PYTHON_VERSION=3.14
+            os: ubuntu-26.04
             install: libpython3-dev
 
           - lib: python
             bopts: install
-            copts: -DUSE_PYTHON_VERSION=3.12 -DUSE_PYTHON_COMPONENT=python312
-            os: ubuntu-latest
+            copts: -DUSE_PYTHON_VERSION=3.14 -DUSE_PYTHON_COMPONENT=python314
+            os: ubuntu-26.04
             install: libpython3-dev
 
           - lib: python
             bopts: install
-            copts: -DUSE_PYTHON_VERSION=3.12 -DUSE_PYTHON_COMPONENT=python3
-            os: ubuntu-latest
+            copts: -DUSE_PYTHON_VERSION=3.14 -DUSE_PYTHON_COMPONENT=python3
+            os: ubuntu-26.04
             install: libpython3-dev
 
           - lib: random
@@ -477,7 +477,7 @@ jobs:
     runs-on: ${{matrix.os}}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install packages
         if: matrix.install
@@ -667,7 +667,7 @@ jobs:
     runs-on: ${{matrix.os}}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Setup Boost
         shell: cmd
