@@ -76,6 +76,7 @@ jobs:
           - histogram
           - hof
           - icl
+          - int128
           - integer
           - interprocess
           - intrusive
@@ -108,7 +109,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install packages
         run: |
@@ -230,7 +231,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install packages
         run: |
