@@ -756,6 +756,7 @@ rule make-cmake-config ( target : sources * : properties * )
     local name ;
     local library-type ;
     local header-subdir ;
+    local compile-features ;
     flags-to-vars $(ps) ;
 
     print.output $(target) ;
@@ -849,6 +850,17 @@ rule make-cmake-config ( target : sources * : properties * )
             "unset(_BOOST_CMAKEDIR)"
             ""
             : true ;
+
+        if $(compile-features)
+        {
+            # Consumers must compile with these features, which b2 does not
+            # otherwise pass on to CMake.
+            print.text
+
+                "set_property(TARGET $(ltarget) APPEND PROPERTY INTERFACE_COMPILE_FEATURES $(compile-features))"
+                ""
+                : true ;
+        }
     }
     else
     {
@@ -1019,6 +1031,49 @@ rule make-cmake-config-version ( target : sources * : properties * )
         : true ;
 }
 
+# cmake-cxx-feature: CMake compile feature for a b2 cxxstd value, for
+# example 17 -> cxx_std_17 and 2a -> cxx_std_20. Returns nothing for
+# values that need no feature.
+
+local rule cmake-cxx-feature ( cxxstd )
+{
+    switch $(cxxstd)
+    {
+        case 0x : return cxx_std_11 ;
+        case 1y : return cxx_std_14 ;
+        case 1z : return cxx_std_17 ;
+        case 2a : return cxx_std_20 ;
+        case 2b : return cxx_std_23 ;
+        case 2c : return cxx_std_26 ;
+        case 98 : return ;
+        case 03 : return ;
+        case * : return cxx_std_$(cxxstd) ;
+    }
+}
+
+# project-compile-features: CMake compile features that consumers of the
+# libraries in a project must enable. Derived from the <cxxstd> the project
+# declares in its build.jam (default-build or requirements), so that it
+# tracks the library's own requirement.
+
+local rule project-compile-features ( project )
+{
+    local cxxstd ;
+
+    for local prop in [ $(project).get default-build ] [ $(project).get requirements ]
+    {
+        if ! $(cxxstd) && [ MATCH ^<cxxstd>(.*)$ : $(prop) ]
+        {
+            cxxstd = [ MATCH ^<cxxstd>(.*)$ : $(prop) ] ;
+        }
+    }
+
+    if $(cxxstd)
+    {
+        return [ cmake-cxx-feature $(cxxstd) ] ;
+    }
+}
+
 # install-cmake-config-
 
 local rule install-cmake-config- ( install-or-stage : version : name : requirements * )
@@ -1033,7 +1088,7 @@ local rule install-cmake-config- ( install-or-stage : version : name : requireme
 
         local library-type = UNKNOWN ;
 
-        if $(name) = boost_headers || $(name) = boost_math || $(name) = boost_exception || $(name) = boost_system || $(name) = boost_regex || $(name) = boost_container
+        if $(name) = boost_headers || $(name) = boost_math || $(name) = boost_exception || $(name) = boost_system || $(name) = boost_regex || $(name) = boost_container || $(name) = boost_lockfree || $(name) = boost_heap
         {
             library-type = INTERFACE ;
         }
@@ -1087,6 +1142,13 @@ rule install-or-stage-cmake-config ( name * : install-or-stage )
         {
             local subdir = [ boost-install-dirs.header-subdir ] ;
             reqs = <flags>header-subdir=$(subdir) ;
+        }
+
+        local compile-features = [ project-compile-features $(p) ] ;
+
+        if $(compile-features)
+        {
+            reqs += <flags>compile-features=$(compile-features) ;
         }
 
         local BOOST_VERSION = [ modules.peek boostcpp : BOOST_VERSION ] ;

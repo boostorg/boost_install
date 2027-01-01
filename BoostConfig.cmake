@@ -257,7 +257,7 @@ gil
 hana
 hash2
 # headers
-heap
+# heap
 histogram
 hof
 icl
@@ -275,7 +275,7 @@ leaf
 lexical_cast
 # locale
 local_function
-lockfree
+# lockfree
 # log
 logic
 # math

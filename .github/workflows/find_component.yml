@@ -152,6 +152,16 @@ jobs:
         working-directory: ../boost-root
         run: cmake --build __build__ --target check
 
+      - name: Configure interface features
+        if: matrix.library == 'lockfree'
+        working-directory: ../boost-root
+        run: cmake -S tools/boost_install/test/interface_features -B __build_interface__ -DCMAKE_PREFIX_PATH=~/.local -DBoost_VERBOSE=ON
+
+      - name: Build and run interface features test
+        if: matrix.library == 'lockfree'
+        working-directory: ../boost-root
+        run: cmake --build __build_interface__ --target check
+
   n-z:
     strategy:
       fail-fast: false
